@@ -53,11 +53,11 @@ cargo deny check
 Advisories published after the run may show up locally. Fold them into the same
 PR (as #68 did) so the workflow goes fully green.
 
-Use the tool versions CI pins (`cargo install --locked cargo-audit@<v>
-cargo-deny@<v>`, see `ci.yml` and `audit.yml`). A different cargo-deny version
-can report different results: 0.22 narrowed the `unmaintained` default to direct
-dependencies. Bumping the pins is its own `ci:` PR, in both workflows at once,
-after running both checks locally with the new versions.
+Reproduce with the tool versions CI pins in `ci.yml` and `audit.yml`, installed
+with `cargo install --locked` and an exact `@<version>`. A different cargo-deny
+version can report different results: 0.22 narrowed the `unmaintained` default
+to direct dependencies. Bumping the pins is its own `ci:` PR, in both workflows
+at once, after running both checks locally with the new versions.
 
 ### 3. Trace each flagged crate
 
