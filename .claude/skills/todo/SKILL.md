@@ -5,8 +5,39 @@ description: TODO tracking system for spec TODOs. Use when creating, updating, o
 
 # TODO Tracking System
 
+**New work is tracked in GitHub issues, not here.** Since 2026-12-16 every
+actionable TODO has been migrated to an issue (see the `issue` skill). Do not
+create new TODO files for actionable work; open an issue instead. The TODO files
+stay in the repo as the design archive, and a TODO that is still a design idea
+keeps `status: idea` until it turns into an issue.
+
 Spec TODOs live in `docs/spec/todos/` as individual markdown files with YAML
-frontmatter.
+frontmatter. The schema for that folder is `docs/spec/todos/mdvs.toml`; run
+`mdvs check docs/spec/todos` after editing frontmatter.
+
+## Statuses
+
+| Status        | Meaning                                                         |
+| ------------- | --------------------------------------------------------------- |
+| `todo`        | Not started (legacy; new actionable work goes to issues)        |
+| `in-progress` | Being worked on                                                 |
+| `paused`      | Started, on hold                                                |
+| `deferred`    | Postponed with a recorded trigger                               |
+| `done`        | Completed (`completed: <date>`)                                 |
+| `superseded`  | Replaced by another TODO                                        |
+| `archived`    | Kept for history only                                           |
+| `migrated`    | Moved to a GitHub issue (`issue: <number>`, `migrated: <date>`) |
+| `idea`        | Design idea, not actionable yet                                 |
+| `dropped`     | Will not be done (`closed: <date>`, reason in the body)         |
+
+## Migrating a TODO to an issue
+
+1. Create the issue with the `issue` skill; say "Migrated from TODO-NNNN" in the
+   body.
+2. In the TODO frontmatter set `status: migrated`, add `issue: <number>` and
+   `migrated: <YYYY-MM-DD>`.
+3. Append a `## Migration (<date>)` section naming the issue and any grouping.
+4. Update the status column in `index.md` to `migrated (#<number>)`.
 
 ## Finding TODOs
 
