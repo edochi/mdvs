@@ -1,0 +1,180 @@
+# Schema for the TODO design archive. Generated with `mdvs init`, then the
+# `status` categories were completed to match the todo skill.
+
+default_output_format = "markdown"
+
+[scan]
+glob = "TODO-*.md"
+include_bare_files = true
+skip_gitignore = false
+frontmatter_format = "auto"
+
+[check]
+auto_update = true
+
+[build]
+auto_update = true
+
+[search]
+default_limit = 10
+auto_update = true
+auto_build = true
+
+[fields]
+ignore = []
+
+[[fields.field]]
+name = "blocks"
+type = "Array(String)"
+allowed = ["**"]
+required = ["**"]
+nullable = false
+preprocess = ["coerce-to-string"]
+
+[[fields.field]]
+name = "branch"
+type = "String"
+allowed = ["**"]
+required = []
+nullable = false
+
+[[fields.field]]
+name = "closed"
+type = "Date"
+allowed = ["**"]
+required = []
+nullable = false
+
+[[fields.field]]
+name = "completed"
+type = "Date"
+allowed = ["**"]
+required = []
+nullable = false
+
+[[fields.field]]
+name = "created"
+type = "Date"
+allowed = ["**"]
+required = ["**"]
+nullable = false
+
+[[fields.field]]
+name = "depends_on"
+type = "Array(String)"
+allowed = ["**"]
+required = ["**"]
+nullable = false
+preprocess = ["coerce-to-string"]
+
+[[fields.field]]
+name = "files_created"
+type = "Array(String)"
+allowed = ["**"]
+required = []
+nullable = true
+
+[[fields.field]]
+name = "files_removed"
+type = "Array(String)"
+allowed = ["**"]
+required = []
+nullable = false
+
+[[fields.field]]
+name = "files_updated"
+type = "Array(String)"
+allowed = ["**"]
+required = []
+nullable = false
+
+[[fields.field]]
+name = "id"
+type = "Integer"
+allowed = ["**"]
+required = ["**"]
+nullable = false
+
+[[fields.field]]
+name = "issue"
+type = "Integer"
+allowed = ["**"]
+required = []
+nullable = false
+
+[[fields.field]]
+name = "migrated"
+type = "Date"
+allowed = ["**"]
+required = []
+nullable = false
+
+[[fields.field]]
+name = "priority"
+type = "String"
+allowed = ["**"]
+required = ["**"]
+nullable = false
+
+[fields.field.constraints]
+categories = ["high", "low", "medium"]
+
+[[fields.field]]
+name = "related"
+type = "Array(String)"
+allowed = ["**"]
+required = []
+nullable = false
+preprocess = ["coerce-to-string"]
+
+[[fields.field]]
+name = "status"
+type = "String"
+allowed = ["**"]
+required = ["**"]
+nullable = false
+
+[fields.field.constraints]
+categories = ["archived", "deferred", "done", "dropped", "idea", "in-progress", "migrated", "paused", "superseded", "todo"]
+
+[[fields.field]]
+name = "subsumed"
+type = "Array(Integer)"
+allowed = ["**"]
+required = []
+nullable = false
+
+[[fields.field]]
+name = "subsumed_by"
+type = "Integer"
+allowed = ["**"]
+required = []
+nullable = false
+
+[[fields.field]]
+name = "superseded_by"
+type = "Integer"
+allowed = ["**"]
+required = []
+nullable = false
+
+[[fields.field]]
+name = "supersedes"
+type = "Array(Integer)"
+allowed = ["**"]
+required = []
+nullable = false
+
+[[fields.field]]
+name = "title"
+type = "String"
+allowed = ["**"]
+required = ["**"]
+nullable = false
+
+[[fields.field]]
+name = "updated"
+type = "Date"
+allowed = ["**"]
+required = []
+nullable = false
