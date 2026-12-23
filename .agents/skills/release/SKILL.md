@@ -1,135 +1,102 @@
 ---
 name: release
-description: Release process for mdvs. Use when the user asks to make a release (patch, minor, major, or release candidate).
+description: Release process for mdvs. Use when the user asks to make a release (patch, minor, major, or release candidate), or when a release failed.
 ---
 
-# Release Process
+# release
 
-Releases go through a branch + PR (because main is protected), then a tag push
-triggers the GitHub Actions release workflow (`cargo-dist`) that builds
-cross-platform binaries and creates a GitHub Release.
+A release is one workflow, `Version Bump`, started on `main`. It bumps the
+version, publishes to crates.io, and pushes a tag that builds the binaries and
+the GitHub Release. There is no release branch and no release PR. How the parts
+work is in [the release page](../../../wiki/spec/delivery/release.md): read it
+first.
 
-## Prerequisites
+**Publishing to crates.io cannot be undone.** Start the workflow only when the
+user has confirmed the exact version in this conversation.
 
-Before releasing, verify:
-
-1. **All tests pass:**
-
-```bash
-just gate
-```
-
-2. **Main branch is clean and up to date:**
+## 1. Check that `main` is ready
 
 ```bash
-git checkout main && git pull
-git status  # must be clean
-git log --oneline -5  # review recent commits
+git switch main && git pull --ff-only
+git status --short                                      # must be empty
+gh run list --workflow CI --branch main --limit 1       # must be green, on HEAD
+gh run list --workflow Nightly --limit 1                # the real-model tests
+gh pr list --state open                                 # anything meant to go in?
 ```
 
-3. **CI is green** on the latest commit:
+If `crates/tomljson/` changed since the last tag, its version must already be
+raised in its `Cargo.toml`; the workflow does not do it:
 
 ```bash
-gh run list --limit 1
+git diff --stat "$(git describe --tags --abbrev=0)" -- crates/tomljson
 ```
 
-## Making a release
-
-### Step 1: Create release branch
+## 2. Agree on the version
 
 ```bash
-git checkout -b release/v<version> main
+cog bump --dry-run --auto      # or --patch, --minor, --major
+git log --oneline "$(git describe --tags --abbrev=0)"..HEAD
 ```
 
-### Step 2: Bump version and changelog
+`--auto` picks the level from the commit types. Show the user the version and
+what it contains, recommend a level, and wait for a yes.
 
-Use `cog bump` with `--skip-push` (since we can't push directly to main):
+| Level   | Use for                |
+| ------- | ---------------------- |
+| `patch` | bug fixes              |
+| `minor` | new features           |
+| `major` | breaking changes       |
+| `auto`  | let the commits decide |
+
+For a release candidate, add a prerelease label (`pre`), such as `rc`.
+
+## 3. Start it
 
 ```bash
-cog bump --<level> --skip-push    # or --auto --skip-push
+gh workflow run bump.yml --ref main -f level=<level>    # add -f pre=rc for a candidate
+gh run list --workflow "Version Bump" --limit 1
+gh run watch <run-id> --exit-status
 ```
 
-This will:
+Never run `cog bump` without `--dry-run` locally, and never push a version tag
+by hand: both skip crates.io.
 
-1. Bump the version in `Cargo.toml`
-2. Generate/update `CHANGELOG.md` from conventional commits
-3. Create a bump commit
-4. Create a git tag `v<new_version>`
+## 4. Follow the binaries
 
-If `cog bump` doesn't support `--skip-push`, do it manually:
-
-1. Edit `Cargo.toml` version field
-2. Run `cog changelog > CHANGELOG.md` (or update manually)
-3. Commit: `git commit -am "chore(release): v<version>"`
-
-### Step 3: Push branch and create PR
+The tag starts the `Release` workflow, which takes about 35 minutes.
 
 ```bash
-git push -u origin release/v<version>
-gh pr create --title "chore(release): v<version>" --body "Version bump and changelog for v<version>"
+gh run list --workflow Release --event push --limit 1
+gh run watch <run-id> --exit-status
 ```
 
-Wait for CI to pass, then merge the PR.
-
-### Step 4: Tag and push
-
-After the PR is merged, tag main and push the tag:
-
-```bash
-git checkout main && git pull
-git tag v<version>
-git push origin v<version>
-```
-
-The tag push triggers `.github/workflows/release.yml`, which builds binaries for
-macOS, Linux, and Windows, and creates a GitHub Release.
-
-### Release levels
-
-| Level              | Example            | Use case           |
-| ------------------ | ------------------ | ------------------ |
-| `--patch`          | 0.1.0 → 0.1.1      | Bug fixes          |
-| `--minor`          | 0.1.0 → 0.2.0      | New features       |
-| `--major`          | 0.1.0 → 1.0.0      | Breaking changes   |
-| `--minor --pre rc` | 0.1.0 → 0.2.0-rc.1 | Release candidate  |
-| `--auto`           | (auto-detected)    | Let commits decide |
-
-### Step 5: Monitor the release build
-
-```bash
-gh run list --limit 1                  # find the run ID
-gh run watch <run-id> --exit-status    # live follow
-```
-
-If a build fails:
-
-```bash
-gh run view --job=<job-id> --log-failed
-```
-
-After success, verify the GitHub Release:
+## 5. Verify
 
 ```bash
 gh release view v<version>
+cargo info mdvs --registry crates-io                    # the version on crates.io
+git pull --ff-only                                      # the bump commit
 ```
 
-## Configuration
+Check that the bump changed only the workspace crates' versions in `Cargo.lock`
+(`git show HEAD -- Cargo.lock`). Dependency updates belong in a pull request,
+never in a release.
 
-- **`cog.toml`** — cocogitto config (tag prefix, bump hooks, changelog, commit
-  validation)
-- **`Cargo.toml`** — version field, `[package.metadata.dist]`
-- **`.github/workflows/release.yml`** — auto-generated by `dist generate`, do
-  not hand-edit
+## When something fails
 
-## Important notes
+| What failed                | State                                   | What to do                                                                              |
+| -------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------- |
+| `cog bump`, or a publish   | nothing pushed; `tomljson` may be out   | fix the cause and start the workflow again                                              |
+| The push, after publishing | on crates.io, not on `main`             | follow the run's summary, or start it again: publishing is skipped, the push is retried |
+| The binaries               | on crates.io, tagged, no GitHub Release | rerun the failed jobs; if the code or configuration must change, release a new patch    |
 
-- `publish = false` — no crates.io publishing. Releases are GitHub-only for now.
-- Tag format is `v{version}` (e.g., `v0.1.0`), configured by `tag_prefix = "v"`
-  in `cog.toml`.
-- Prerelease tags (e.g., `v0.1.0-rc.1`) create a GitHub Release marked as
-  prerelease.
-- `--auto` reads commits since last tag: `feat:` → minor, `fix:` → patch,
-  `BREAKING CHANGE` → major.
-- If cargo-dist config changes, regenerate the workflow: `dist generate`
-- Branch protection blocks direct pushes to main — releases always go through a
-  PR. Tags are not blocked.
+```bash
+gh run view <run-id> --log-failed
+gh run rerun <run-id> --failed
+```
+
+## Changing the configuration
+
+- `cog.toml`: the bump hooks, the changelog and the tag prefix.
+- The `dist` metadata in `Cargo.toml` and `crates/mdvs/Cargo.toml`: targets and
+  installers. Then run `dist generate`; never edit `release.yml` by hand.
