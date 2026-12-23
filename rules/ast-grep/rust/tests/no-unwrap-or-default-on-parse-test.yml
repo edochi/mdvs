@@ -1,0 +1,11 @@
+id: rust-no-unwrap-or-default-on-parse
+valid:
+  - |
+    fn port(s: &str) -> Result<u16, ConfigError> { Ok(s.parse()?) }
+  - |
+    fn clamp(p: u32) -> u16 { u16::try_from(p).unwrap_or(u16::MAX) }
+invalid:
+  - |
+    fn retries(s: &str) -> u32 { s.parse().unwrap_or(0) }
+  - |
+    fn cfg(s: &str) -> Config { toml::from_str(s).unwrap_or_default() }

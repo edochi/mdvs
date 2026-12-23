@@ -1,0 +1,15 @@
+id: rust-no-panic-in-production
+valid:
+  - |
+    fn total(o: &Order) -> Result<Cents, PriceError> { o.lines.iter().try_fold(Cents(0), add) }
+  - |
+    #[cfg(test)]
+    mod tests { fn t() { place(o).unwrap(); } }
+  - |
+    #[cfg(any(test, feature = "testing"))]
+    mod fixtures { fn f() { load().expect("fixture"); } }
+invalid:
+  - |
+    fn total(o: &Order) -> Cents { o.price().unwrap() }
+  - |
+    fn refund() { todo!() }

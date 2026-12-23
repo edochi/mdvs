@@ -1,2 +1,8 @@
+# Structural lint. `just lint-ast` scans, `just lint-ast-test` runs each rule's
+# own valid and invalid snippets.
 ruleDirs:
-  - .ast-grep/rules
+  - rules/ast-grep/rust/rules
+utilDirs:
+  - rules/ast-grep/rust/utils
+testConfigs:
+  - testDir: rules/ast-grep/rust/tests

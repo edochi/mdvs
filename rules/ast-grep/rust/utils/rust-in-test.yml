@@ -1,0 +1,41 @@
+# A node inside test code. One shared definition, so every rule exempts tests
+# the same way. Covers:
+#   - an item gated by #[cfg(test)], including cfg(all(test, ..)) and
+#     cfg(any(test, ..)) (a plain `cfg\(test\)` regex misses those and
+#     over-reports badly);
+#   - a #[test] / #[tokio::test] / #[rstest] ... function;
+#   - a file whose inner attribute gates it on test (#![cfg(test)]).
+# Other attributes and comments between the gate and the item are skipped.
+id: rust-in-test
+language: rust
+rule:
+  any:
+    - inside:
+        stopBy: end
+        follows:
+          kind: attribute_item
+          regex: '^#\[cfg\((any\(|all\()?test\b'
+          stopBy:
+            not:
+              any:
+                - kind: attribute_item
+                - kind: line_comment
+                - kind: block_comment
+    - inside:
+        kind: function_item
+        stopBy: end
+        follows:
+          kind: attribute_item
+          regex: '^#\[(\w+::)*test\b'
+          stopBy:
+            not:
+              any:
+                - kind: attribute_item
+                - kind: line_comment
+                - kind: block_comment
+    - inside:
+        kind: source_file
+        stopBy: end
+        has:
+          kind: inner_attribute_item
+          regex: '^#!\[cfg\((any\(|all\()?test\b'

@@ -1,0 +1,42 @@
+id: rust-no-unwrap-or-default-on-parse
+language: rust
+severity: warning
+message: A parse failure silently replaced by a default value; propagate the error, or log it and handle the missing value explicitly.
+note: |
+  A malformed config value or payload that turns into 0 or an empty struct
+  passes every later check and fails far from its cause. A saturating
+  conversion (`u16::try_from(port).unwrap_or(u16::MAX)`) is not a parse and is
+  not matched.
+  Ratchet: baseline 2 hits on 2026-12-23. Promote to `error` at zero.
+files:
+  - "crates/**/*.rs"
+ignores:
+  - "**/tests/**"
+  - "**/benches/**"
+rule:
+  all:
+    - any:
+        - pattern: $P.unwrap_or_default()
+        - pattern: $P.unwrap_or($D)
+        - pattern: $P.ok().unwrap_or_default()
+        - pattern: $P.ok().unwrap_or($D)
+    - has:
+        stopBy: end
+        any:
+          - pattern: $S.parse()
+          - pattern: $S.parse::<$T>()
+          - pattern: serde_json::from_str($$$)
+          - pattern: serde_json::from_slice($$$)
+          - pattern: serde_json::from_value($$$)
+          - pattern: toml::from_str($$$)
+  not:
+    matches: rust-in-test
+constraints:
+  D:
+    any:
+      - kind: integer_literal
+      - kind: float_literal
+      - kind: boolean_literal
+      - pattern: String::new()
+      - pattern: Default::default()
+      - regex: '^""$'

@@ -1,0 +1,13 @@
+id: rust-no-string-error-in-pub-api
+valid:
+  - |
+    pub fn place(order: Order) -> Result<OrderId, PlaceError> { todo() }
+  - |
+    fn helper() -> Result<(), String> { Ok(()) }
+invalid:
+  - |
+    pub fn place(order: Order) -> Result<OrderId, String> { todo() }
+  - |
+    pub fn load(path: &Path) -> anyhow::Result<Config> { todo() }
+  - |
+    pub fn parse(s: &str) -> Result<Invoice, Box<dyn std::error::Error>> { todo() }

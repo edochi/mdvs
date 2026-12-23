@@ -1,0 +1,25 @@
+id: rust-no-string-error-in-pub-api
+language: rust
+severity: error
+message: A public library function returns a stringly or erased error (`Result<_, String>`, `Box<dyn Error>`, `anyhow`); return the crate's typed error enum.
+note: |
+  A caller cannot match on a string or an erased error, so it retries, logs
+  and maps blindly. The mdvs crate is a CLI and uses anyhow.
+files:
+  - "crates/tomljson/src/**/*.rs"
+ignores:
+  - "**/main.rs"
+  - "**/src/bin/**"
+rule:
+  any:
+    - kind: function_item
+    - kind: function_signature_item
+  all:
+    - has:
+        kind: visibility_modifier
+        regex: '^pub$'
+    - has:
+        field: return_type
+        regex: '(Result<.+,\s*String\s*>$|Box<dyn\s+(\w+::)*Error\b|^anyhow::Result\b|^anyhow::Error$|^Result<[^,]+,\s*anyhow::Error>$)'
+  not:
+    matches: rust-in-test

@@ -1,0 +1,28 @@
+# For each chapter of the book: the wiki pages it is written from, and the commit
+# at which it was last compared with them. `just wiki-stale` reports a chapter
+# when one of its sources changed after that. Chapters not listed here are not
+# derived from the wiki. Paths are relative to book/. Quote every SHA.
+
+[chapter."src/commands/build.md"]
+sources = ["../wiki/spec/commands/build.md"]
+
+[chapter."src/commands/check.md"]
+sources = ["../wiki/spec/commands/check.md"]
+
+[chapter."src/commands/clean.md"]
+sources = ["../wiki/spec/commands/clean.md"]
+
+[chapter."src/commands/export-jsonschema.md"]
+sources = ["../wiki/spec/commands/export-jsonschema.md"]
+
+[chapter."src/commands/info.md"]
+sources = ["../wiki/spec/commands/info.md"]
+
+[chapter."src/commands/init.md"]
+sources = ["../wiki/spec/commands/init.md"]
+
+[chapter."src/commands/search.md"]
+sources = ["../wiki/spec/commands/search.md"]
+
+[chapter."src/commands/update.md"]
+sources = ["../wiki/spec/commands/update.md"]

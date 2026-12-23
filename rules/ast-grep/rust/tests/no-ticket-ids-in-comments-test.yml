@@ -1,0 +1,15 @@
+id: rust-no-ticket-ids-in-comments
+valid:
+  - |
+    // Retry once: the payment provider drops the first request after a cold start.
+    fn f() {}
+invalid:
+  - |
+    // ORD-142: remove after the migration.
+    fn f() {}
+  - |
+    // Added in wave 3 of the billing rewrite.
+    fn f() {}
+  - |
+    /// See [[Order Lifecycle]] for the states.
+    fn f() {}

@@ -1,17 +1,115 @@
-# Setup: uv tool install pre-commit && pre-commit install
+# The commit gate. Once per clone:
+#   uv tool install pre-commit && pre-commit install
+#
+# CI runs these hooks on every file, and `just gate`, so a hook skipped locally
+# still fails the pull request. Never run `--all-files` with uncommitted work:
+# the fixing hooks rewrite every file they touch.
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
+
+# Exact bytes under test, or generated.
+exclude: |
+  (?x)^(
+    example_kb/|
+    assets/|
+    crates/mdvs/tests/fixtures/|
+    crates/mdvs/CHANGELOG\.md$|
+    book/mermaid.*\.js$|
+    docs/benchmarks/results/
+  )
+
 repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+      - id: detect-private-key
+
   - repo: local
     hooks:
+      # Sets `created` and `updated` on every changed wiki page. When it stamps a
+      # file the commit stops once: stage the file and commit again. Before
+      # prettier and mdvs, so both see the final frontmatter.
+      - id: docs-meta-stamp
+        name: wiki dates (created / updated)
+        entry: uv run --quiet --script scripts/docs-meta.py stamp
+        language: system
+        files: ^wiki/.*\.md$
+      # Keep the version in sync with the Justfile.
       - id: prettier
         name: prettier (markdown)
         entry: prettier --write
         language: node
         additional_dependencies: ["prettier@3.6.2"]
         types: [markdown]
-        exclude: |
-          (?x)^(
-            example_kb/|
-            assets/demo_kb/|
-            crates/mdvs/tests/fixtures/|
-            crates/mdvs/CHANGELOG\.md$
-          )
+      - id: docs-meta-check
+        name: wiki rules (dates, status, book sources)
+        entry: uv run --quiet --script scripts/docs-meta.py check
+        language: system
+        pass_filenames: false
+        files: ^(wiki/|book/|scripts/docs-meta\.py$)
+      - id: docs-meta-log
+        name: wiki change without a log entry (warning only)
+        entry: uv run --quiet --script scripts/docs-meta.py log-needed --staged --warn
+        language: system
+        pass_filenames: false
+        files: ^wiki/
+        verbose: true
+      - id: mdvs-check
+        name: wiki frontmatter (mdvs check)
+        entry: mdvs check wiki --no-update
+        language: system
+        pass_filenames: false
+        files: ^wiki/
+
+      - id: ast-grep-test
+        name: ast-grep rule tests
+        entry: just lint-ast-test
+        language: system
+        pass_filenames: false
+        files: ^(rules/ast-grep/|sgconfig\.yml$)
+      # Severity comes from each rule: `error` blocks, `warning` reports.
+      - id: ast-grep-scan
+        name: ast-grep scan (staged files)
+        entry: ast-grep scan
+        language: system
+        types: [rust]
+
+      - id: rust-fmt
+        name: rustfmt --check
+        entry: just rust-fmt-check
+        language: system
+        types: [rust]
+        pass_filenames: false
+      - id: rust-clippy
+        name: clippy -D warnings
+        entry: just rust-clippy
+        language: system
+        types: [rust]
+        pass_filenames: false
+      - id: rust-check-locked
+        name: cargo check --locked
+        entry: just rust-check
+        language: system
+        files: '(\.rs|Cargo\.toml|Cargo\.lock)$'
+        pass_filenames: false
+      - id: cargo-deny
+        name: cargo deny
+        entry: cargo deny check
+        language: system
+        files: '(Cargo\.toml|Cargo\.lock|deny\.toml)$'
+        pass_filenames: false
+
+      - id: commit-message
+        name: conventional commit message
+        entry: cog verify --ignore-merge-commits --file
+        language: system
+        stages: [commit-msg]

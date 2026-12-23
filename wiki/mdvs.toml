@@ -1,0 +1,244 @@
+# mdvs schema for the project wiki — https://github.com/edochi/mdvs
+#
+# Run from the repository root: `mdvs check wiki --no-update` (`just docs-check`
+# runs it with scripts/docs-meta.py, which covers what mdvs cannot express:
+# conditional fields, dates against git, wikilinks; `docs-meta stale` lists the
+# pages to re-check against the code). Paths below are relative to this wiki/
+# directory. The structure is explained in
+# docs/conventions/wiki-guide.md.
+#
+# Two kinds of page:
+#   living pages  (spec/, readiness/, runbooks/)  describe the system now
+#   records       (log/, assessments/, post-mortems/)  describe a moment
+# Every page carries created and updated. A glob for a folder that does not
+# exist yet matches nothing.
+#
+# The folder is the page type, so there is no `type` field: the paths below
+# give each type its fields.
+#
+# wiki/README.md is the one page with no frontmatter:
+# no glob below reaches the wiki/ root.
+# Do not add a bare "*" glob for the root: mdvs matches patterns with
+# globset's defaults, where "*" also crosses "/", so "*" would mean the whole
+# wiki, records included.
+#
+# Field names are global across the wiki, so each name has one meaning:
+# `status` is the living-page lifecycle, `state` the work-item state, `level`
+# the readiness level, `log_level` the level of a catalogued log line.
+#
+# Quote every SHA (verified_at, commit, base): YAML reads an all-digit SHA
+# such as 5345077 as a number, which fails the String type below.
+
+[scan]
+glob = "**"
+# Every page except wiki/README.md carries frontmatter, so a page without any
+# is reported (MissingRequired) instead of silently skipped.
+include_bare_files = true
+skip_gitignore = false
+frontmatter_format = "yaml"
+
+# Schema inference is OFF everywhere. Inference absorbs whatever it finds: one
+# stray key in one file becomes a wiki-wide field, and `check` then has nothing
+# left to fail on. A new field is added here by hand, as a decision. mdvs
+# only reports an undeclared field ("new field(s)") and still exits 0: read
+# that line in the output, since it is often a misspelled key.
+[check]
+auto_update = false
+
+[build]
+auto_update = false
+
+[search]
+default_limit = 10
+auto_update = false
+auto_build = true
+
+# Small, CPU-only model: the wiki is code-adjacent English prose.
+[embedding_model]
+provider = "model2vec"
+name = "minishlab/potion-base-8M"
+
+[chunking]
+max_chunk_size = 1024
+
+[fields]
+ignore = []
+
+# ===========================================================================
+# Every page
+# ===========================================================================
+
+# Set by the pre-commit hook (docs-meta stamp), checked against git in CI.
+[[fields.field]]
+name = "created"
+type = "Date"
+allowed = ["spec/**", "readiness/**", "runbooks/**", "log/**", "assessments/**", "post-mortems/**"]
+required = ["spec/**", "readiness/**", "runbooks/**", "log/**", "assessments/**", "post-mortems/**"]
+nullable = false
+
+[[fields.field]]
+name = "updated"
+type = "Date"
+allowed = ["spec/**", "readiness/**", "runbooks/**", "log/**", "assessments/**", "post-mortems/**"]
+required = ["spec/**", "readiness/**", "runbooks/**", "log/**", "assessments/**", "post-mortems/**"]
+nullable = false
+
+# A fixed vocabulary: free tags multiply into near-duplicates. Replace with the
+# project's own list; adding a tag is a decision made here.
+[[fields.field]]
+name = "tags"
+type = "Array(String)"
+allowed = ["**"]
+nullable = false
+[fields.field.constraints]
+categories = ["schema", "validation", "storage", "search", "cli", "integrations", "performance", "delivery", "testing"]
+
+# ===========================================================================
+# Living pages
+# ===========================================================================
+
+# The `allowed` globs of this field ARE the living-page scope:
+# scripts/docs-meta.py reads them from here, so this is the only list.
+#   draft       being written; may be wrong
+#   review      complete but not checked against the code, or found outdated
+#   validated   checked against the code at `verified_at`
+#   deprecated  still true, but what it describes is being removed
+#   superseded  replaced by `superseded_by`; the body is no longer maintained
+# Conditional rules (validated needs verified_at, superseded needs
+# superseded_by) are in docs-meta: mdvs has no conditional requiredness.
+[[fields.field]]
+name = "status"
+type = "String"
+allowed = ["spec/**", "readiness/**", "runbooks/**"]
+required = ["spec/**", "readiness/**", "runbooks/**"]
+nullable = false
+[fields.field.constraints]
+categories = ["draft", "review", "validated", "deprecated", "superseded"]
+
+# The forge handle of the person who answers questions about the page.
+# Team projects: add the living globs to `required`.
+[[fields.field]]
+name = "owner"
+type = "String"
+allowed = ["spec/**", "readiness/**", "runbooks/**"]
+nullable = false
+
+# Globs, relative to the repository root, of the code a spec page describes.
+# An empty list means the page describes no particular code: `docs-meta stale`
+# never selects it, and it is re-checked when the system's shape changes.
+[[fields.field]]
+name = "covers"
+type = "Array(String)"
+allowed = ["spec/**"]
+required = ["spec/**"]
+nullable = false
+
+# The commit whose code the page was compared with (set by whoever compared
+# it: by hand, or the wiki-audit skill). Required when validated (docs-meta).
+[[fields.field]]
+name = "verified_at"
+type = "String"
+allowed = ["spec/**", "readiness/**", "runbooks/**"]
+nullable = false
+[fields.field.constraints]
+pattern = '^[0-9a-f]{7,40}$'
+
+# Relative link to the replacing page (living) or the record that invalidates
+# this one's premise (records). docs-meta checks the target exists.
+[[fields.field]]
+name = "superseded_by"
+type = "String"
+allowed = ["spec/**", "readiness/**", "runbooks/**", "assessments/**", "post-mortems/**"]
+nullable = false
+
+# The forge issue a page or record belongs to (team projects).
+[[fields.field]]
+name = "issue"
+type = "Integer"
+allowed = ["spec/**", "readiness/**", "runbooks/**", "assessments/**", "post-mortems/**"]
+nullable = false
+[fields.field.constraints]
+min = 1
+
+# ---------------------------------------------------------------------------
+# Readiness: readiness/<area>-<aspect>.md, one page per production aspect.
+# The catalogue of aspects is in .agents/skills/readiness/references/.
+# ---------------------------------------------------------------------------
+
+# How far the aspect has got. not-applicable needs a "## Why not applicable"
+# section (docs-meta).
+#   unexamined      nobody has considered it yet
+#   not-applicable  considered and deliberately excluded
+#   decided         the design is written
+#   implemented     the code exists
+#   verified        a check proves it
+#   operable        alerts, a runbook, a rehearsal done
+[[fields.field]]
+name = "level"
+type = "String"
+allowed = ["readiness/**"]
+required = ["readiness/**"]
+nullable = false
+[fields.field.constraints]
+categories = ["unexamined", "not-applicable", "decided", "implemented", "verified", "operable"]
+
+# A critical aspect is expected to reach `operable` before production (by
+# default: data, identity, security, delivery). A reference for the agent's
+# verdict, never a gate.
+[[fields.field]]
+name = "critical"
+type = "Boolean"
+allowed = ["readiness/**"]
+required = ["readiness/**"]
+nullable = false
+
+# ===========================================================================
+# Records: log/, assessments/, post-mortems/
+# ===========================================================================
+
+# The forge handle of the log's author, in team projects, where each person
+# writes log/YYYY-MM-DD-<handle>.md.
+[[fields.field]]
+name = "author"
+type = "String"
+allowed = ["log/**"]
+nullable = false
+
+[[fields.field]]
+name = "title"
+type = "String"
+allowed = ["assessments/**", "post-mortems/**"]
+required = ["assessments/**", "post-mortems/**"]
+nullable = false
+
+# The commit the record examined (assessments).
+[[fields.field]]
+name = "commit"
+type = "String"
+allowed = ["assessments/**"]
+required = ["assessments/**"]
+nullable = false
+[fields.field.constraints]
+pattern = '^[0-9a-f]{7,40}$'
+
+# What the decision rests on: relative links to log entries (with anchors) and
+# pages. lychee checks every one resolves.
+[[fields.field]]
+name = "based_on"
+type = "Array(String)"
+allowed = ["assessments/**"]
+required = ["assessments/**"]
+nullable = false
+
+# ---------------------------------------------------------------------------
+# Post-mortems: post-mortems/YYYY-MM-DD-<slug>.md
+# ---------------------------------------------------------------------------
+
+[[fields.field]]
+name = "severity"
+type = "String"
+allowed = ["post-mortems/**"]
+required = ["post-mortems/**"]
+nullable = false
+[fields.field.constraints]
+categories = ["low", "medium", "high", "critical"]

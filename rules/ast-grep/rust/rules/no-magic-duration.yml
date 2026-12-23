@@ -1,0 +1,42 @@
+id: rust-no-magic-duration
+language: rust
+severity: error
+message: A bare numeric duration in production code; name it as a documented `const` in the crate's constants module and reference the constant here.
+note: |
+  Timeouts, backoffs and poll intervals are tunables. A literal at the use
+  site hides the value from the timeouts page, the inequality checks and the
+  tests that derive their deadlines from the same constants.
+  Macro bodies (select!, join!) are matched textually: tree-sitter keeps
+  them opaque.
+files:
+  - "crates/**/*.rs"
+ignores:
+  - "**/tests/**"
+  - "**/benches/**"
+  - "**/examples/**"
+rule:
+  any:
+    - all:
+        - any:
+            - pattern: Duration::from_secs($N)
+            - pattern: Duration::from_millis($N)
+            - pattern: Duration::from_micros($N)
+            - pattern: std::time::Duration::from_secs($N)
+            - pattern: std::time::Duration::from_millis($N)
+        - not:
+            inside:
+              kind: token_tree
+              stopBy: end
+    - all:
+        - kind: token_tree
+        - regex: 'Duration::from_(secs|millis|micros)\([0-9_]+\)'
+        - not:
+            inside:
+              kind: token_tree
+  not:
+    any:
+      - matches: rust-in-const
+      - matches: rust-in-test
+constraints:
+  N:
+    kind: integer_literal

@@ -1,0 +1,24 @@
+id: rust-no-panic-in-production
+language: rust
+severity: error
+message: A panicking call in production code; propagate a Result, use an Option combinator, or return an explicit error variant.
+note: |
+  mdvs reports failures through Result, never by aborting. If a call is
+  genuinely unreachable, encode the invariant in a type instead. The macro
+  forms are listed because clippy's lints for them are scattered.
+files:
+  - "crates/*/src/**/*.rs"
+rule:
+  any:
+    - pattern: $EXPR.unwrap()
+    - pattern: $EXPR.expect($$$ARGS)
+    - pattern: panic!($$$ARGS)
+    - pattern: unimplemented!($$$ARGS)
+    - pattern: todo!($$$ARGS)
+    - pattern: unreachable!($$$ARGS)
+    - pattern: $EXPR.unwrap_unchecked()
+    - pattern: assert!($$$ARGS)
+    - pattern: assert_eq!($$$ARGS)
+    - pattern: assert_ne!($$$ARGS)
+  not:
+    matches: rust-in-test

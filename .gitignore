@@ -28,9 +28,26 @@ target
 .ipynb_checkpoints/
 
 # mdBook output
-docs/book/book/
+/book/book/
 
 # macOS
 .DS_Store
 
 docs/posts/
+
+# Worktrees for units of change (scripts/wave-worktree.sh)
+/.worktrees/
+
+# Local agent state and personal notes
+/.claude/settings.local.json
+*.local.md
+
+# Compiler crash dumps
+rustc-ice-*.txt
+
+# `debug` and `target` above match at any depth: keep source modules so named.
+!**/src/**/debug/
+!**/src/**/target/
+
+# The wiki's search index (`just docs-search`)
+/wiki/.mdvs/

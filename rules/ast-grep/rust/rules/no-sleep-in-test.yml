@@ -1,0 +1,43 @@
+id: rust-no-sleep-in-test
+language: rust
+severity: error
+message: A wall-clock sleep inside a test; wait on the condition itself (a notification, a channel, a polled predicate with a deadline) or run on paused time.
+note: |
+  A fixed sleep is either too short on a loaded machine (a flaky test) or
+  longer than needed on every run. Tests under
+  #[tokio::test(start_paused = true)] are exempt: there a sleep advances
+  virtual time.
+files:
+  - "crates/**/*.rs"
+rule:
+  any:
+    - pattern: tokio::time::sleep($$$)
+    - pattern: time::sleep($$$)
+    - pattern: sleep($$$)
+    - pattern: std::thread::sleep($$$)
+    - pattern: thread::sleep($$$)
+  inside:
+    kind: function_item
+    stopBy: end
+    follows:
+      kind: attribute_item
+      regex: '^#\[(\w+::)*test\b'
+      stopBy:
+        not:
+          any:
+            - kind: attribute_item
+            - kind: line_comment
+            - kind: block_comment
+  not:
+    inside:
+      kind: function_item
+      stopBy: end
+      follows:
+        kind: attribute_item
+        regex: 'start_paused\s*=\s*true'
+        stopBy:
+          not:
+            any:
+              - kind: attribute_item
+              - kind: line_comment
+              - kind: block_comment

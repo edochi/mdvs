@@ -1,0 +1,15 @@
+id: rust-no-history-in-comments
+language: rust
+severity: warning
+message: A comment narrates the code's history (what it used to do, what was removed, a date or a review round); describe what the code does now and leave history to the commit log.
+note: |
+  History in comments is true only on the day it is written. The word list is
+  an allow-list; "legacy" can name a compatibility path kept on purpose, so
+  this stays a warning.
+files:
+  - "crates/**/*.rs"
+rule:
+  any:
+    - kind: line_comment
+    - kind: block_comment
+  regex: '(?i)\b(previously|(it|this|that|we|they|which|code) used to|used to be|no longer (needs?|uses?|calls?|does|has|takes|sends?|reads?|writes?)|now we|formerly|was removed|has been replaced|as of 20[0-9]{2}|round [0-9]+|the old (code|path|version|behaviou?r|implementation|approach)|legacy)\b|\(20[0-9]{2}-'

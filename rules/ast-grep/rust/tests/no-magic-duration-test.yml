@@ -1,0 +1,14 @@
+id: rust-no-magic-duration
+valid:
+  - |
+    const ORDER_LOCK_TIMEOUT: Duration = Duration::from_secs(30);
+  - |
+    fn wait() { sleep(ORDER_LOCK_TIMEOUT); }
+  - |
+    #[cfg(all(test, feature = "slow"))]
+    mod tests { fn t() { let d = Duration::from_millis(5); } }
+invalid:
+  - |
+    fn wait() { sleep(Duration::from_secs(30)); }
+  - |
+    async fn poll() { tokio::select! { _ = sleep(Duration::from_millis(250)) => {} } }
