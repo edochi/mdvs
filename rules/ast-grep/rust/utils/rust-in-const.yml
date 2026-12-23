@@ -1,0 +1,7 @@
+# A node inside a const or static item: where named tunables are defined.
+id: rust-in-const
+language: rust
+rule:
+  any:
+    - inside: { kind: const_item, stopBy: end }
+    - inside: { kind: static_item, stopBy: end }

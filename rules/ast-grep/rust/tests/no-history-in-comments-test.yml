@@ -1,0 +1,15 @@
+id: rust-no-history-in-comments
+valid:
+  - |
+    // Holds the order lock for the whole refund, so a concurrent capture waits.
+    fn f() {}
+invalid:
+  - |
+    // Previously this retried forever.
+    fn f() {}
+  - |
+    // We no longer call the tax service here (2026-03-01).
+    fn f() {}
+  - |
+    // Kept from the old implementation.
+    fn f() {}

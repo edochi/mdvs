@@ -1,0 +1,16 @@
+id: rust-no-ticket-ids-in-comments
+language: rust
+severity: warning
+message: Project scaffolding in a source comment (a ticket id, a wave or phase name, a spec section mark or a wiki link); comments describe what the code does, in timeless prose.
+note: |
+  Ticket ids, wave names and wiki links rot the moment the work item closes,
+  and they make the code depend on the tracker. Link work items from the
+  commit message and the work-item record instead.
+  Ratchet: baseline 104 hits on 2026-12-23.
+files:
+  - "crates/**/*.rs"
+rule:
+  any:
+    - kind: line_comment
+    - kind: block_comment
+  regex: '\bTODO-[0-9]{3,}|\b[A-Z]{2,10}-[0-9]{2,}\b|\b[Ww]ave [0-9A-Z]|\bPhase [0-9]|§|\[\[[^\]]+\]\]'

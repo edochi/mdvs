@@ -1,0 +1,22 @@
+id: rust-bug-immune-assert
+language: rust
+severity: warning
+message: An assertion that checks only a variant (`is_ok`, `is_some`, `is_err`, `is_none`) or asserts `true`; assert on the value itself so the test can fail when the value is wrong.
+note: |
+  A review prompt, not a defect by itself. A test whose only check is the
+  variant passes when the payload is wrong. Prefer
+  `assert_eq!(x, Ok(expected))`, `assert!(matches!(x, Err(E::Declined { .. })))`
+  with the fields bound, or `let Ok(v) = x else { panic!(..) }` followed by
+  checks on `v`. Stays a warning permanently: some variant-only asserts are
+  correct.
+files:
+  - "crates/**/*.rs"
+rule:
+  kind: macro_invocation
+  all:
+    - has:
+        field: macro
+        regex: '^(assert|debug_assert)$'
+    - has:
+        kind: token_tree
+        regex: '^\(\s*(true\s*(,.*)?|[^,]*\.(is_ok|is_err|is_some|is_none)\(\)\s*(,.*)?)\)$'

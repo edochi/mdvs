@@ -1,0 +1,18 @@
+id: rust-bug-immune-assert
+valid:
+  - |
+    #[test]
+    fn t() { assert_eq!(place(order), Ok(OrderId(7))); }
+  - |
+    #[test]
+    fn t() { assert!(matches!(refund(o), Err(RefundError::AlreadyRefunded { .. }))); }
+invalid:
+  - |
+    #[test]
+    fn t() { assert!(place(order).is_ok()); }
+  - |
+    #[test]
+    fn t() { assert!(true); }
+  - |
+    #[test]
+    fn t() { assert!(lookup(id).is_some(), "order exists"); }
