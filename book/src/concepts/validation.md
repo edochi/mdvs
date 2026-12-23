@@ -50,7 +50,7 @@ Fires when a field is present with an explicit `null` value, but `nullable` is
 `false`. For example, if `drift_rate` has `nullable = false` and a file has
 `drift_rate: null`.
 
-This is distinct from a missing field — see [Null vs absent](#null-vs-absent)
+This is distinct from a missing field — see [Null handling](#null-handling)
 below.
 
 ### InvalidCategory

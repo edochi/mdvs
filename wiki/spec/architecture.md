@@ -1,3 +1,12 @@
+---
+status: review
+created: 2026-04-12
+updated: 2026-12-23
+covers:
+  - "crates/mdvs/src/**"
+  - "crates/mdvs/Cargo.toml"
+---
+
 # Architecture
 
 Developer map of the mdvs codebase. For user-facing documentation see the
@@ -18,7 +27,7 @@ A third install-time subsystem — **agent-harness scaffolding**
 `mdvs hook handle` runtime) — wires mdvs into Claude Code / Codex / Cursor /
 OpenCode / Antigravity from per-platform config files. Per-platform JSON shapes
 (envelope, install-time config) live as data, not Rust. See
-[scaffolding.md](scaffolding.md) for the full design.
+[scaffolding.md](components/scaffolding.md) for the full design.
 
 `mdvs.toml` is the single source of truth for schema. There is no lock file.
 Build metadata (model identity, chunk size, schema hash) is stored as Lance

@@ -1,7 +1,16 @@
+---
+status: review
+created: 2026-04-12
+updated: 2026-12-23
+covers:
+  - "crates/mdvs/src/discover/infer/**"
+  - "crates/mdvs/src/discover/field_type.rs"
+---
+
 # Inference
 
 Deep-dive into the schema inference subsystem. For the module map see
-[architecture.md](./architecture.md).
+[architecture.md](../architecture.md).
 
 Inference spans four file groups: type inference (`discover/infer/types.rs` +
 `discover/field_type.rs`), path inference (`discover/infer/paths.rs`),

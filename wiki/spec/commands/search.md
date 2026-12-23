@@ -1,3 +1,11 @@
+---
+status: review
+created: 2026-03-06
+updated: 2026-12-23
+covers:
+  - "crates/mdvs/src/cmd/search.rs"
+---
+
 # `mdvs search`
 
 Query the Lance index via LanceDB — semantic (cosine), full-text (BM25), or
@@ -57,5 +65,5 @@ Returns `SearchOutcome` with `query`, `mode`, `hits: Vec<SearchHit>`,
   IVF-PQ. Smaller vaults run an exact flat scan inside LanceDB, which is plenty
   fast at that scale.
 
-See [search.md](../search.md) for the `SearchMode` dispatch, score-column
-resolution, and dedupe details.
+See [search.md](../components/search.md) for the `SearchMode` dispatch,
+score-column resolution, and dedupe details.

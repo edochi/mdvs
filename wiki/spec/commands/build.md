@@ -1,3 +1,11 @@
+---
+status: review
+created: 2026-03-06
+updated: 2026-12-23
+covers:
+  - "crates/mdvs/src/cmd/build/**"
+---
+
 # `mdvs build`
 
 Check frontmatter, embed markdown, write the Lance index.
@@ -78,5 +86,5 @@ Returns `BuildOutcome` with file/chunk counts, `new_fields`, `file_details`.
   `mdvs.schema_hash` on the Lance table metadata. Pre-Wave-B builds without this
   key read as `""` → always treated as changed.
 
-See [storage.md](../storage.md) for the Lance dataset schema and incremental
-classification details.
+See [storage.md](../components/storage.md) for the Lance dataset schema and
+incremental classification details.

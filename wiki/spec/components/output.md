@@ -1,3 +1,12 @@
+---
+status: review
+created: 2026-03-06
+updated: 2026-12-23
+covers:
+  - "crates/mdvs/src/output.rs"
+  - "crates/mdvs/src/outcome/**"
+---
+
 # Shared Types
 
 Output and validation types used across commands. All defined in `src/output.rs`
@@ -137,7 +146,7 @@ Mapping summary (exhaustive in code):
 | `Required`                                                                 | `MissingRequired`    |
 | `AdditionalProperties`                                                     | `Disallowed`         |
 
-See [architecture.md](./architecture.md#validation-pipeline) for the full
+See [architecture.md](../architecture.md#validation-pipeline) for the full
 pipeline.
 
 ## Build File Detail

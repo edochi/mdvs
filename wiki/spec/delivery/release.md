@@ -1,3 +1,13 @@
+---
+status: review
+created: 2026-03-06
+updated: 2026-12-23
+covers:
+  - "cog.toml"
+  - ".github/workflows/bump.yml"
+  - ".github/workflows/release.yml"
+---
+
 # Release Process
 
 ## Overview

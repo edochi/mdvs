@@ -1,3 +1,11 @@
+---
+status: review
+created: 2026-03-06
+updated: 2026-12-23
+covers:
+  - "crates/mdvs/src/cmd/clean.rs"
+---
+
 # `mdvs clean`
 
 Delete the `.mdvs/` index directory.

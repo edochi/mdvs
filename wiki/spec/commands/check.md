@@ -1,3 +1,11 @@
+---
+status: review
+created: 2026-03-06
+updated: 2026-12-23
+covers:
+  - "crates/mdvs/src/cmd/check/**"
+---
+
 # `mdvs check`
 
 Validate frontmatter against the schema. Read-only — never modifies files or

@@ -1,7 +1,16 @@
+---
+status: review
+created: 2026-04-12
+updated: 2026-12-23
+covers:
+  - "crates/mdvs/src/index/storage.rs"
+  - "crates/mdvs/src/index/backend/**"
+---
+
 # Storage
 
 Deep-dive into the Lance storage layer. For the module map see
-[architecture.md](./architecture.md).
+[architecture.md](../architecture.md).
 
 The storage layer bridges validation (TOML config) and search (LanceDB index).
 Key files: `index/storage.rs` (Arrow batch construction, column constants,
@@ -49,7 +58,7 @@ Column constants live at the top of `index/storage.rs`:
 On-disk column names are always the literal constants above.
 `[search].internal_prefix` and `[search.aliases]` only affect how bare names in
 `--where` clauses are resolved by the translator (see
-[search.md](./search.md#collision-avoidance)), not what gets written to disk.
+[search.md](search.md#collision-avoidance)), not what gets written to disk.
 
 ## Indexes Inside the Dataset
 

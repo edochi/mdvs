@@ -1,3 +1,11 @@
+---
+status: review
+created: 2026-03-06
+updated: 2026-12-23
+covers:
+  - "crates/mdvs/src/cmd/update.rs"
+---
+
 # `mdvs update`
 
 Re-scan files, infer field changes, and update `mdvs.toml`. Pure inference — no
@@ -16,7 +24,7 @@ build step.
    distinct values). Fields with unrepresentable shapes (`Array(Object{...})`)
    are partitioned into `schema.dropped`; `emit_dropped_warnings()` prints one
    stderr line per dropped field. Date and DateTime are auto-detected from RFC
-   3339 strings — see [TODO-0007](../todos/TODO-0007.md).
+   3339 strings — see [TODO-0007](../../../docs/spec/todos/TODO-0007.md).
 5. **Partition** — split config fields into `protected` (keep) and `targets`
    (reinfer):
    - No reinfer → all protected, empty targets (only new fields discovered)

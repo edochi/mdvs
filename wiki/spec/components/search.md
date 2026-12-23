@@ -1,7 +1,17 @@
+---
+status: review
+created: 2026-04-12
+updated: 2026-12-23
+covers:
+  - "crates/mdvs/src/cmd/search.rs"
+  - "crates/mdvs/src/index/backend/**"
+  - "crates/mdvs/src/outcome/search.rs"
+---
+
 # Search
 
 Deep-dive into the search pipeline. For the module map see
-[architecture.md](./architecture.md).
+[architecture.md](../architecture.md).
 
 Search delegates to LanceDB. mdvs's role is: translate the query and the
 optional `--where` clause into a LanceDB query, dispatch on `SearchMode`,
@@ -40,8 +50,8 @@ so that:
   clear message, before LanceDB sees the clause. This is the TODO-0159
   mitigation — see
   [lancedb#3446](https://github.com/lancedb/lancedb/issues/3446) for the
-  upstream report and [TODO-0159](todos/TODO-0159.md) for the local resolution
-  notes.
+  upstream report and [TODO-0159](../../../docs/spec/todos/TODO-0159.md) for the
+  local resolution notes.
 - Date and timestamp literal keywords (`DATE '...'`, `TIMESTAMP '...'`) are
   protected from prefix injection by a literal-aware tokenizer.
 

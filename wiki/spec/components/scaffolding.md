@@ -1,10 +1,21 @@
+---
+status: review
+created: 2026-06-22
+updated: 2026-12-23
+covers:
+  - "crates/mdvs/src/scaffold/**"
+  - "crates/mdvs/src/cmd/scaffold/**"
+  - "crates/mdvs/src/cmd/hook/**"
+  - "crates/mdvs/scaffolding/**"
+---
+
 # Scaffolding
 
 How mdvs integrates with agent harnesses (Claude Code, Codex, Cursor, OpenCode,
 Antigravity) and how to add a new platform.
 
 This page documents the internal architecture. User-facing instructions live in
-[book/src/recipes/agentic-harnesses-and-agentic-ides.md](../../book/src/recipes/agentic-harnesses-and-agentic-ides.md).
+[book/src/recipes/agentic-harnesses-and-agentic-ides.md](../../../book/src/recipes/agent-harnesses.md).
 
 ## Overview
 
@@ -276,7 +287,7 @@ scaffold/
 aren't a fixed set), no `dyn Trait` (no library-style downstream extension; this
 is a binary). New harnesses come from new toml files, never from new Rust types.
 The project's "enum dispatch, no `dyn Trait`" rule (from
-[architecture.md](architecture.md#enum-dispatch-pattern)) still applies to
+[architecture.md](../architecture.md#enum-dispatch-pattern)) still applies to
 concerns where finiteness matters (backends, embedders, value stages); platforms
 aren't one of those.
 

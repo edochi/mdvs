@@ -1,3 +1,11 @@
+---
+status: review
+created: 2026-05-11
+updated: 2026-12-23
+covers:
+  - "crates/mdvs/src/cmd/export_jsonschema.rs"
+---
+
 # `mdvs export-jsonschema`
 
 Translate the `[fields]` block of `mdvs.toml` into a JSON Schema 2020-12

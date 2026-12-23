@@ -1,3 +1,11 @@
+---
+status: review
+created: 2026-03-06
+updated: 2026-12-23
+covers:
+  - "crates/mdvs/src/cmd/init.rs"
+---
+
 # `mdvs init`
 
 Scan a directory, infer a typed schema, and write `mdvs.toml`. Optionally import
@@ -59,7 +67,7 @@ Skips scan + infer; the external file is the source of truth for fields.
   (`YYYY-MM-DD`) auto-infer as `Date`; values matching RFC 3339 datetime
   (`YYYY-MM-DDTHH:MM:SS[.frac]<Z|±HH:MM>`) auto-infer as `DateTime`. A single
   non-matching observation downgrades the field to `String`. See
-  [TODO-0007](../todos/TODO-0007.md) and
+  [TODO-0007](../../../docs/spec/todos/TODO-0007.md) and
   `book/src/concepts/types.md#date-and-datetime`.
 - **Preprocessor inference** — observed type-widening events drive
   `[fields.field].preprocess`. No implicit defaults: `preprocess = []` means
@@ -72,6 +80,6 @@ Skips scan + infer; the external file is the source of truth for fields.
   path-scoping, and `preprocess` arrays (preserved via `x-mdvs.*` extension
   keys).
 
-See [inference.md](../inference.md) for the inference algorithm and
+See [inference.md](../components/inference.md) for the inference algorithm and
 [architecture.md](../architecture.md#validation-pipeline) for the translation
 gates.
