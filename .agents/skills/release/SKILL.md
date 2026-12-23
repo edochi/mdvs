@@ -78,9 +78,9 @@ cargo info mdvs --registry crates-io                    # the version on crates.
 git pull --ff-only                                      # the bump commit
 ```
 
-Look at what the bump did to `Cargo.lock` (`git show --stat HEAD`). It is
-regenerated, so it can bring dependency updates that no PR tested; tell the user
-when it does.
+Check that the bump changed only the workspace crates' versions in `Cargo.lock`
+(`git show HEAD -- Cargo.lock`). Dependency updates belong in a pull request,
+never in a release.
 
 ## When something fails
 
