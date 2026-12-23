@@ -48,3 +48,6 @@ rustc-ice-*.txt
 # `debug` and `target` above match at any depth: keep source modules so named.
 !**/src/**/debug/
 !**/src/**/target/
+
+# The wiki's search index (`just docs-search`)
+/wiki/.mdvs/

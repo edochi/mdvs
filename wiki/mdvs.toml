@@ -242,4 +242,3 @@ required = ["post-mortems/**"]
 nullable = false
 [fields.field.constraints]
 categories = ["low", "medium", "high", "critical"]
-

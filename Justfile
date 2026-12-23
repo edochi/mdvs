@@ -90,9 +90,12 @@ rust-feature-matrix:
       {{ memguard }} cargo check -p "$pkg" --all-targets --all-features -j {{ rust_jobs }}
     done
 
-# Too slow and networked for the gate: runs every night in CI.
+# Too slow and networked for the gate: runs every night in CI. One test runs
+# first, alone, to fill the model cache: with an empty cache, parallel tests all
+# start the same download and fail on its lock file.
 [doc("The real-model tests (downloads the model from Hugging Face).")]
 e2e:
+    {{ memguard }} cargo test -p mdvs {{ rust_features }} -j {{ rust_jobs }} --lib -- --ignored --exact index::embed::tests::load_from_config
     {{ memguard }} cargo test --workspace {{ rust_features }} -j {{ rust_jobs }} -- --ignored
 
 # Run mdvs from source, e.g. `just mdvs check example_kb`.
