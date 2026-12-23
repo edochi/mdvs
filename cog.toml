@@ -3,9 +3,11 @@ ignore_merge_commits = true
 branch_whitelist = []
 tag_prefix = "v"
 
+# `cargo update --workspace` changes only the entries of our own crates in
+# Cargo.lock, so a release ships the dependency versions that CI tested.
 pre_bump_hooks = [
     """sed -i 's/^version = ".*"/version = "{{version}}"/' crates/mdvs/Cargo.toml""",
-    "cargo generate-lockfile",
+    "cargo update --workspace",
     "git add crates/mdvs/Cargo.toml Cargo.lock",
 ]
 # post_bump_hooks intentionally empty: pushing is deferred to the release
