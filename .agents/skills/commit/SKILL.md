@@ -62,10 +62,34 @@ with a clear title and summary. CI must pass before merging. Use regular merge
 **Never merge a pull request unless the user asks for that merge.** Reviewing
 and merging is their gate.
 
+### Stacked pull requests
+
+A stack is a chain of PRs where each one targets the branch of the PR below it,
+linked on GitHub. The commands are in the `gh-stack` skill; the rules here win
+where the two differ.
+
+**Use a stack only when a change needs another one that is not merged yet**, and
+each is worth reviewing alone. Independent changes get separate branches from
+`main`. When in doubt, one PR.
+
+- **Create:** `gh stack init <branch>...`, commit on each branch, then
+  `gh stack submit --auto --open`. Give each PR a real title and summary with
+  `gh pr edit`: the generated ones are not enough. For PRs that are already
+  open, `gh stack link <pr-number>...`, bottom first, is all it takes.
+- **Change a lower PR** on its own branch, then `gh stack rebase --upstack` and
+  `gh stack push`. This is the one case where a force push is allowed, only
+  through `gh stack` and only on the branches of the stack.
+- **After a rebase, commit ids change.** Correct every `verified_at` that names
+  a commit of the stack, or the wiki check fails, and run `just gate` again.
+- **Merging needs the user's request**, naming how far up the stack to go:
+  `gh stack merge <pr-number> --yes --merge` merges that PR and all those below
+  it. Always pass `--merge`: without it, the last method used is repeated.
+
 ## Safety Rules
 
 - Never push directly to `main`
-- Never amend, force-push, or skip hooks — unless the user explicitly asks
+- Never amend, force-push, or skip hooks — unless the user explicitly asks. The
+  only exception is `gh stack` on the branches of a stack
 - Never rebase interactively (`git rebase -i`)
 - If a pre-commit hook fails, fix the issue and create a **new** commit (don't
   amend)

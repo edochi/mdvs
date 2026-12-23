@@ -138,8 +138,9 @@ so.
 - **Zero tests is not success.** Read the count.
 - **A pipe hides the exit code.** Redirect to a file and check `$?`.
 
-**Setup, once:** `uv tool install rust-just ast-grep-cli pre-commit` (one
-command each), `cargo install --locked cargo-deny cocogitto`,
+**Setup, once:** `gh extension install github/gh-stack`,
+`uv tool install rust-just ast-grep-cli pre-commit` (one command each),
+`cargo install --locked cargo-deny cocogitto`,
 `rustup toolchain install $(cat rustfmt-toolchain) --profile minimal --component rustfmt`,
 `lychee`, `protoc`, Node for prettier, a released `mdvs`, then
 `pre-commit install`.
