@@ -1,0 +1,47 @@
+name: Nightly
+
+# The checks too slow, or too networked, for every pull request: the real-model
+# tests and every feature combination. Without a schedule they are only run by
+# hand, and can stay broken for weeks with everything else green.
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write # to open an issue on failure
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y protobuf-compiler jq
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just@1.60.0
+      - name: Real-model tests
+        run: just e2e
+      - name: Feature matrix
+        run: just rust-feature-matrix
+      # One open issue at a time: a failure that lasts a week is one problem.
+      - name: Open an issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="ci: nightly run failed"
+          open="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq length)"
+          if [ "$open" -eq 0 ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --label ci --body "Run: $RUN_URL"
+          fi
