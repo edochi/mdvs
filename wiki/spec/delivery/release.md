@@ -1,6 +1,6 @@
 ---
 status: validated
-verified_at: "0a328a7"
+verified_at: "02ab5a9"
 created: 2026-03-06
 updated: 2026-12-24
 covers:
@@ -49,8 +49,8 @@ Started by hand on `main`, with two inputs: `level` (`auto`, `patch`, `minor`,
 `major`) and an optional `pre` label for a prerelease.
 
 1. **`cog bump`** picks the next version and runs the `pre_bump_hooks` of
-   `cog.toml`: set the version in `crates/mdvs/Cargo.toml` and regenerate
-   `Cargo.lock`. It then updates `crates/mdvs/CHANGELOG.md`, commits as
+   `cog.toml`: set the version in `crates/mdvs/Cargo.toml` and in its
+   `Cargo.lock` entry. It then updates `crates/mdvs/CHANGELOG.md`, commits as
    `chore(version): v<version>` and tags. `post_bump_hooks` is empty on purpose:
    nothing is pushed yet.
 2. **`cargo publish`**, `tomljson` first because `mdvs` depends on it. A version
@@ -66,9 +66,9 @@ publishing, the run's summary gives the recovery steps.
 
 ### What to know
 
-- **`Cargo.lock` is regenerated, not only edited.** The release can pick up
-  newer dependency versions that no pull request tested. The v0.8.7 bump changed
-  about 1,000 lines of it.
+- **Dependency versions do not move in a release.** The bump changes only the
+  entries of the workspace crates in `Cargo.lock`. Dependency updates go through
+  a pull request, where CI tests them.
 - **Nothing is built before publishing.** `cargo publish` runs with
   `--no-verify`, and the workflow runs no tests: it relies on CI being green on
   `main`.
