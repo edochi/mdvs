@@ -1,0 +1,6 @@
+# Films with no director, and whether the field is there with a null.
+SELECT ?film ?null WHERE {
+  ?film a/rdfs:subClassOf* class:film .
+  FILTER NOT EXISTS { ?film field:director ?director }
+  BIND(EXISTS { ?film mdvs:nullField field:director } AS ?null)
+} ORDER BY ?film

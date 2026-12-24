@@ -1,0 +1,6 @@
+# Films whose body does not start with a level 1 heading.
+SELECT ?film ?first WHERE {
+  ?film a/rdfs:subClassOf* class:film ; mdvs:hasSection|mdvs:hasBlock ?first .
+  ?first mdvs:position 1 .
+  FILTER NOT EXISTS { ?first mdvs:level 1 }
+} ORDER BY ?film

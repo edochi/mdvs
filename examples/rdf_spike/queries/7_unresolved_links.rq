@@ -1,0 +1,6 @@
+# Every link that leads to no note, or to several.
+SELECT ?note ?property ?text WHERE {
+  VALUES ?kind { mdvs:MissingTarget mdvs:AmbiguousTarget }
+  ?target a ?kind ; mdvs:targetText ?text .
+  ?note a mdvs:Note ; ?property ?target .
+} ORDER BY ?note

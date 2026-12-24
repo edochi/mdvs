@@ -1,0 +1,6 @@
+# Films whose director links to something that is not a note in persone/.
+# MINUS, because FILTER NOT EXISTS over a path is far slower on a large vault.
+SELECT ?film (field:director AS ?field) ?target WHERE {
+  ?film a/rdfs:subClassOf* class:film ; field:director ?target .
+  MINUS { ?target a/rdfs:subClassOf* class:persone }
+} ORDER BY ?film

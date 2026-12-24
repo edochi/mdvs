@@ -1,0 +1,8 @@
+# Films where Cast comes before Trama.
+SELECT ?film ?cast ?trama WHERE {
+  ?film a/rdfs:subClassOf* class:film ; mdvs:hasSection* ?parent .
+  ?parent mdvs:hasSection ?cast , ?trama .
+  ?cast mdvs:heading "Cast" ; mdvs:position ?castPosition .
+  ?trama mdvs:heading "Trama" ; mdvs:position ?tramaPosition .
+  FILTER(?castPosition < ?tramaPosition)
+} ORDER BY ?film

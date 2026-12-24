@@ -1,0 +1,6 @@
+# Cast sections with no list in them.
+SELECT ?cast WHERE {
+  ?film a/rdfs:subClassOf* class:film ; mdvs:hasSection+ ?cast .
+  ?cast mdvs:heading "Cast" .
+  MINUS { ?cast mdvs:hasBlock/a mdvs:List }
+} ORDER BY ?cast

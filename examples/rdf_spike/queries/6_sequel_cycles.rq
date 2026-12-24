@@ -1,0 +1,4 @@
+# Films that are, through any number of steps, their own sequel.
+SELECT ?film (field:sequel_of AS ?field) WHERE {
+  ?film a/rdfs:subClassOf* class:film ; field:sequel_of+ ?film .
+} ORDER BY ?film
