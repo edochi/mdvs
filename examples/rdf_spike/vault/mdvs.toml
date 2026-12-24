@@ -1,0 +1,82 @@
+[scan]
+glob = "**"
+include_bare_files = true
+
+[check]
+auto_update = false
+
+[fields]
+ignore = []
+
+[[fields.field]]
+name = "titolo"
+type = "String"
+allowed = ["film/**", "libri/**"]
+required = ["film/**", "libri/**"]
+
+[[fields.field]]
+name = "director"
+type = "String"
+allowed = ["film/**"]
+required = ["film/**"]
+nullable = false
+
+[[fields.field]]
+name = "sequel_of"
+type = "String"
+allowed = ["film/**"]
+
+[[fields.field]]
+name = "tipo"
+type = "String"
+allowed = ["film/**", "libri/**"]
+required = ["film/**", "libri/**"]
+
+[[fields.field]]
+name = "anno"
+type = "Integer"
+allowed = ["film/**", "libri/**"]
+required = ["film/**", "libri/**"]
+
+[[fields.field]]
+name = "voto"
+type = "Float"
+allowed = ["film/**"]
+
+[[fields.field]]
+name = "generi"
+type = "Array(String)"
+allowed = ["film/**"]
+
+[[fields.field]]
+name = "distribuzione.paese"
+type = "String"
+allowed = ["film/**"]
+
+[[fields.field]]
+name = "distribuzione.uscita"
+type = "Date"
+allowed = ["film/**"]
+
+[[fields.field]]
+name = "autore"
+type = "String"
+allowed = ["libri/**"]
+required = ["libri/**"]
+
+[[fields.field]]
+name = "nome"
+type = "String"
+allowed = ["persone/**"]
+required = ["persone/**"]
+
+[[fields.field]]
+name = "nato"
+type = "Date"
+allowed = ["persone/**"]
+required = ["persone/**"]
+
+[[fields.field]]
+name = "ruoli"
+type = "Array(String)"
+allowed = ["persone/**"]

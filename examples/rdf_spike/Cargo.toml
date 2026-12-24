@@ -1,0 +1,48 @@
+[package]
+name = "rdf_spike"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Throwaway: a markdown vault as an RDF graph, queried with Oxigraph"
+
+# Its own workspace: the root workspace, its lockfile and the published crates
+# do not see this one or its dependencies.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "rdf_spike"
+path = "src/main.rs"
+required-features = ["store"]
+
+[features]
+default = ["store"]
+# Oxigraph itself. Without it the crate is only the emitter, whose triples are
+# plain `oxrdf` values.
+store = ["dep:oxigraph"]
+
+[dependencies]
+anyhow = "1"
+ignore = "0.4"
+mdvs = { path = "../../crates/mdvs" }
+# In memory only: the default `rocksdb` feature compiles a C++ library.
+oxigraph = { version = "=0.5.14", default-features = false, optional = true }
+oxrdf = "=0.3.6"
+oxsdatatypes = "=0.2.5"
+percent-encoding = "2"
+pulldown-cmark = "0.13"
+serde_json = "1"
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+missing_errors_doc = "allow"
+must_use_candidate = "allow"
+module_name_repetitions = "allow"
+similar_names = "allow"

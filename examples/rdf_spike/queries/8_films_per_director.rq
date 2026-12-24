@@ -1,0 +1,4 @@
+# People by number of films.
+SELECT ?name (COUNT(DISTINCT ?film) AS ?films) WHERE {
+  ?film field:director ?person . ?person field:nome ?name .
+} GROUP BY ?name ORDER BY DESC(?films) ?name
